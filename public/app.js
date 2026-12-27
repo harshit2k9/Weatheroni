@@ -15,7 +15,15 @@ const symbols = (code, isDay = 1) => {
 const temp = (value) => Math.round(fahrenheit ? value * 9 / 5 + 32 : value);
 const degree = () => fahrenheit ? "°F" : "°C";
 const direction = (degrees) => ["N","NE","E","SE","S","SW","W","NW"][Math.round(degrees / 45) % 8];
-const localDate = (value, options) => new Intl.DateTimeFormat(undefined, { timeZone: currentData.location.timezone, ...options }).format(new Date(value));
+// Open-Meteo returns timezone-local timestamps without an offset. Treat those
+// wall-clock values as UTC before formatting them in the forecast location's zone.
+const parseWeatherTime = (value) => {
+  if (value instanceof Date) return value;
+  const text = String(value);
+  return new Date(/[zZ]|[+-]\\d{2}:?\\d{2}$/.test(text) ? text : text.replace(" ", "T") + "Z");
+};
+const localDate = (value, options) => new Intl.DateTimeFormat(undefined, { timeZone: currentData.location.timezone, ...options }).format(parseWeatherTime(value));
+const localClock = (value) => localDate(value,{hour:"2-digit",minute:"2-digit"});
 const localClock = (value) => localDate(value,{hour:"2-digit",minute:"2-digit"});
 function showError(message) { $("error").textContent = message; $("error").hidden = false; }
 function clearError() { $("error").hidden = true; }
@@ -89,7 +97,22 @@ function render() {
   $("airQualityNote").textContent=aqiLabel(aqiValue)[0]+(aqi?.pm2_5!=null?" · PM2.5 "+aqi.pm2_5.toFixed(1):"");
   $("localTime").textContent="Local time · "+localClock(c.time);
   $("daylight").textContent=c.is_day?"☀ Daytime":"☾ Nighttime";
-  $("updated").textContent="Updated "+new Intl.DateTimeFormat(undefined,{hour:"2-digit",minute:"2-digit"}).format(new Date());
+  $("updated").textContent="Local update · "+localClock(c.time);
+  const weatherKind = c.weather_code===0 ? "clear" :
+    [1,2,3].includes(c.weather_code) ? "cloudy" :
+    [45,48].includes(c.weather_code) ? "fog" :
+    [51,53,55,56,57,61,63,65,66,67,80,81,82].includes(c.weather_code) ? "rain" :
+    [71,73,75,77,85,86].includes(c.weather_code) ? "snow" :
+    [95,96,99].includes(c.weather_code) ? "storm" : "cloudy";
+  const clockMinutes = Number(String(c.time).slice(11,13))*60 + Number(String(c.time).slice(14,16));
+  const sunriseMinutes = Number(String(day.sunrise[0]).slice(11,13))*60 + Number(String(day.sunrise[0]).slice(14,16));
+  const sunsetMinutes = Number(String(day.sunset[0]).slice(11,13))*60 + Number(String(day.sunset[0]).slice(14,16));
+  const phase = clockMinutes < sunriseMinutes-45 ? "night" :
+    clockMinutes < sunriseMinutes+75 ? "dawn" :
+    clockMinutes > sunsetMinutes+45 ? "night" :
+    clockMinutes > sunsetMinutes-75 ? "dusk" : (c.is_day ? "day" : "night");
+  document.body.dataset.weather = weatherKind;
+  document.body.dataset.phase = phase;
   $("coordinates").textContent=p.latitude.toFixed(2)+"°, "+p.longitude.toFixed(2)+"°";
   $("locationStatus").textContent="◎ Using location: "+[p.name,p.admin1,p.country].filter(Boolean).join(", ");
   $("sunrise").textContent=localClock(day.sunrise[0]);
