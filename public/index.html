@@ -25,8 +25,8 @@
         <div class="updated" id="updated">Waiting for a location</div>
       </section>
       <section class="search-panel" aria-label="Find a city">
-        <form id="searchForm"><span class="search-icon">⌕</span><input id="cityInput" type="search" placeholder="Search city, e.g. New Delhi" autocomplete="off" maxlength="80" aria-label="City name"><button class="search-button" id="searchButton" type="submit">Explore <span>↗</span></button></form>
-        <button class="location-button" id="locationButton" type="button"><span>◎</span> Use my location</button>
+        <div class="search-wrap"><form id="searchForm"><span class="search-icon">⌕</span><input id="cityInput" type="search" placeholder="Search city, state or country…" autocomplete="off" maxlength="80" aria-label="City, state or country" aria-autocomplete="list" aria-controls="locationSuggestions" aria-expanded="false"><button class="search-button" id="searchButton" type="submit">Explore <span>↗</span></button></form><div class="suggestion-menu" id="locationSuggestions" role="listbox" aria-label="Location suggestions" hidden></div></div>
+        <div class="location-wrap"><button class="location-button" id="locationButton" type="button"><span>◎</span> Fetch my location</button><div class="location-status" id="locationStatus">No current location selected</div></div>
       </section>
       <div class="error" id="error" role="alert" hidden></div>
       <section class="dashboard" id="dashboard" aria-live="polite">
@@ -44,7 +44,12 @@
             <article class="metric"><span class="metric-label">PRESSURE</span><div class="metric-value" id="pressure">—</div><span class="metric-note">Mean sea-level</span></article>
             <article class="metric"><span class="metric-label">CLOUD COVER</span><div class="metric-value" id="clouds">—</div><span class="metric-note">Sky coverage</span></article>
             <article class="metric"><span class="metric-label">PRECIPITATION</span><div class="metric-value" id="precipitation">—</div><span class="metric-note">Current amount</span></article>
+            <article class="metric"><span class="metric-label">UV INDEX</span><div class="metric-value" id="uvIndex">—</div><span class="metric-note" id="uvNote">Current UV exposure</span></article>
+            <article class="metric"><span class="metric-label">WIND GUSTS</span><div class="metric-value" id="windGusts">—</div><span class="metric-note">Peak wind speed</span></article>
+            <article class="metric"><span class="metric-label">VISIBILITY</span><div class="metric-value" id="visibility">—</div><span class="metric-note">Horizontal visibility</span></article>
+            <article class="metric"><span class="metric-label">AIR QUALITY · US AQI</span><div class="metric-value" id="airQuality">—</div><span class="metric-note" id="airQualityNote">Air quality index</span></article>
           </section>
+          <section class="sun-card"><div><span class="sun-icon">↗</span><div><span class="sun-label">SUNRISE</span><strong id="sunrise">—</strong></div></div><div><span class="sun-icon">↘</span><div><span class="sun-label">SUNSET</span><strong id="sunset">—</strong></div></div><div><span class="sun-icon">☼</span><div><span class="sun-label">TODAY'S UV MAX</span><strong id="uvMax">—</strong></div></div></section>
           <section class="forecast-section"><div class="section-heading"><div><p class="eyebrow">PLAN THE NEXT HOURS</p><h3>Hourly forecast</h3></div><span class="section-aside">Next 24 hours</span></div><div class="hourly-list" id="hourlyList"></div></section>
           <section class="forecast-section"><div class="section-heading"><div><p class="eyebrow">A LITTLE FURTHER AHEAD</p><h3>7-day outlook</h3></div><span class="section-aside">Daily conditions</span></div><div class="daily-list" id="dailyList"></div></section>
           <footer class="data-footer"><span>Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a></span><span id="coordinates">—</span></footer>
