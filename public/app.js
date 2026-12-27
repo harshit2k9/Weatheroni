@@ -20,10 +20,9 @@ const direction = (degrees) => ["N","NE","E","SE","S","SW","W","NW"][Math.round(
 const parseWeatherTime = (value) => {
   if (value instanceof Date) return value;
   const text = String(value);
-  return new Date(/[zZ]|[+-]\\d{2}:?\\d{2}$/.test(text) ? text : text.replace(" ", "T") + "Z");
+  return new Date(/[zZ]|[+-]\d{2}:?\d{2}$/.test(text) ? text : text.replace(" ", "T") + "Z");
 };
 const localDate = (value, options) => new Intl.DateTimeFormat(undefined, { timeZone: currentData.location.timezone, ...options }).format(parseWeatherTime(value));
-const localClock = (value) => localDate(value,{hour:"2-digit",minute:"2-digit"});
 const localClock = (value) => localDate(value,{hour:"2-digit",minute:"2-digit"});
 function showError(message) { $("error").textContent = message; $("error").hidden = false; }
 function clearError() { $("error").hidden = true; }
