@@ -1,6 +1,6 @@
 {
   "name": "weatheroni",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
   "description": "Full-stack weather dashboard powered by Cloudflare Workers and Open-Meteo.",
   "scripts": {

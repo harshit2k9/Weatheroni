@@ -6,8 +6,11 @@ A full-stack weather dashboard combining the original Weatheroni experience with
 
 - Live conditions by city, including temperature, feels-like temperature, humidity, wind, pressure, cloud cover and precipitation.
 - 24-hour hourly outlook and seven-day forecast.
-- Browser geolocation (permission-based) and quick city suggestions.
+- Live city/state/country autocomplete with keyboard navigation and quick selection.
+- Browser geolocation with reverse-geocoded city, state and country shown after detection.
 - Celsius/Fahrenheit toggle.
+- UV index, wind gusts, visibility, sunrise/sunset and daily maximum UV.
+- Current air-quality snapshot (US AQI and PM2.5) when the provider has coverage.
 - Server-side API routes, input validation, friendly errors and edge caching.
 - No weather API key required: powered by the free Open-Meteo geocoding and forecast APIs.
 - Responsive, accessible UI with reduced-motion support.
@@ -53,10 +56,12 @@ No environment secrets are required for the weather provider. The Worker calls O
 
 ```http
 GET /api/health
+GET /api/locations?q=New%20Del
 GET /api/weather?city=New%20Delhi
+GET /api/weather?latitude=28.61&longitude=77.20
 ```
 
-The weather endpoint returns a normalized JSON response containing location metadata, current conditions, hourly data and daily forecast. Invalid city input returns HTTP 400; unknown cities return HTTP 404; upstream errors return HTTP 502.
+The locations endpoint returns matching city, administrative region and country suggestions. The weather endpoint accepts a city or coordinates and returns location metadata, current conditions, hourly and daily forecasts, plus air-quality data when available. Reverse geocoding labels browser-detected coordinates with a readable locality. Invalid city input returns HTTP 400; unknown cities return HTTP 404; upstream errors return HTTP 502.
 
 ## Data and attribution
 
