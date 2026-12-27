@@ -1,12 +1,14 @@
 {
   "name": "weatheroni",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
+  "description": "Full-stack weather dashboard powered by Cloudflare Workers and Open-Meteo.",
   "scripts": {
-    "start": "node server.js",
-    "test": "node --check server.js && node --check script.js"
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test": "node --check src/index.js && node --check public/app.js"
   },
-  "dependencies": {
-    "express": "^4.18.2"
+  "devDependencies": {
+    "wrangler": "^4.0.0"
   }
 }

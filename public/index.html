@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="Weatheroni — live weather, hourly outlook and a seven-day forecast in one clean dashboard.">
+  <title>Weatheroni — Weather, at a glance</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <div class="shell">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Weatheroni home"><span class="brand-mark">✳</span><span>weatheroni</span></a>
+      <div class="top-actions"><span class="live-pill"><i></i> LIVE WEATHER</span><button class="unit-toggle" id="unitToggle" type="button" aria-label="Toggle temperature unit">°C <span>/</span> °F</button></div>
+    </header>
+    <main>
+      <section class="intro">
+        <div><p class="eyebrow">YOUR WEATHER, REIMAGINED</p><h1>Find your <span>forecast.</span></h1><p class="subhead">A clearer view of what's happening outside — wherever you are.</p></div>
+        <div class="updated" id="updated">Waiting for a location</div>
+      </section>
+      <section class="search-panel" aria-label="Find a city">
+        <form id="searchForm"><span class="search-icon">⌕</span><input id="cityInput" type="search" placeholder="Search city, e.g. New Delhi" autocomplete="off" maxlength="80" aria-label="City name"><button class="search-button" id="searchButton" type="submit">Explore <span>↗</span></button></form>
+        <button class="location-button" id="locationButton" type="button"><span>◎</span> Use my location</button>
+      </section>
+      <div class="error" id="error" role="alert" hidden></div>
+      <section class="dashboard" id="dashboard" aria-live="polite">
+        <div class="empty-state" id="emptyState"><div class="empty-icon">☀</div><h2>Your forecast starts here.</h2><p>Search for a city or use your current location to see live conditions.</p><div class="suggestions"><button data-city="London">London</button><button data-city="Tokyo">Tokyo</button><button data-city="New Delhi">New Delhi</button><button data-city="New York">New York</button></div></div>
+        <div id="weatherContent" hidden>
+          <section class="hero-card">
+            <div class="hero-top"><div><p class="eyebrow">CURRENT CONDITIONS</p><h2 id="placeName">—</h2><p class="place-meta" id="placeMeta">—</p></div><div class="weather-symbol" id="weatherSymbol">☀</div></div>
+            <div class="hero-main"><div class="temperature" id="temperature">—<span>°C</span></div><div class="condition"><strong id="condition">—</strong><span id="feelsLike">Feels like —</span></div></div>
+            <div class="hero-foot"><span id="localTime">Local time —</span><span id="daylight">—</span></div>
+          </section>
+          <section class="metrics-grid" aria-label="Weather details">
+            <article class="metric"><span class="metric-label">FEELS LIKE</span><div class="metric-value" id="metricFeels">—</div><span class="metric-note">Perceived temperature</span></article>
+            <article class="metric"><span class="metric-label">HUMIDITY</span><div class="metric-value" id="humidity">—</div><span class="metric-note">Relative humidity</span></article>
+            <article class="metric"><span class="metric-label">WIND</span><div class="metric-value" id="wind">—</div><span class="metric-note" id="windDirection">—</span></article>
+            <article class="metric"><span class="metric-label">PRESSURE</span><div class="metric-value" id="pressure">—</div><span class="metric-note">Mean sea-level</span></article>
+            <article class="metric"><span class="metric-label">CLOUD COVER</span><div class="metric-value" id="clouds">—</div><span class="metric-note">Sky coverage</span></article>
+            <article class="metric"><span class="metric-label">PRECIPITATION</span><div class="metric-value" id="precipitation">—</div><span class="metric-note">Current amount</span></article>
+          </section>
+          <section class="forecast-section"><div class="section-heading"><div><p class="eyebrow">PLAN THE NEXT HOURS</p><h3>Hourly forecast</h3></div><span class="section-aside">Next 24 hours</span></div><div class="hourly-list" id="hourlyList"></div></section>
+          <section class="forecast-section"><div class="section-heading"><div><p class="eyebrow">A LITTLE FURTHER AHEAD</p><h3>7-day outlook</h3></div><span class="section-aside">Daily conditions</span></div><div class="daily-list" id="dailyList"></div></section>
+          <footer class="data-footer"><span>Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a></span><span id="coordinates">—</span></footer>
+        </div>
+      </section>
+    </main>
+    <footer class="site-footer"><span>Weatheroni <span class="dot">·</span> Built for a better view of the day.</span><span>Fast, simple, and always in the forecast.</span></footer>
+  </div>
+</body>
+</html>
