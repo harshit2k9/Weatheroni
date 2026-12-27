@@ -4,9 +4,9 @@ const json = (data, status = 200, headers = {}) => new Response(JSON.stringify(d
 });
 
 const weatherCode = (code) => {
-  if ([0].includes(code)) return "Clear sky";
+  if (code === 0) return "Clear sky";
   if ([1, 2].includes(code)) return "Partly cloudy";
-  if ([3].includes(code)) return "Overcast";
+  if (code === 3) return "Overcast";
   if ([45, 48].includes(code)) return "Fog";
   if ([51, 53, 55, 56, 57].includes(code)) return "Drizzle";
   if ([61, 63, 65, 66, 67, 80, 81, 82].includes(code)) return "Rain";
@@ -15,17 +15,22 @@ const weatherCode = (code) => {
   return "Weather conditions";
 };
 
-async function getWeather(city) {
-  const geoUrl = new URL("https://geocoding-api.open-meteo.com/v1/search");
-  geoUrl.searchParams.set("name", city);
-  geoUrl.searchParams.set("count", "1");
-  geoUrl.searchParams.set("language", "en");
-  geoUrl.searchParams.set("format", "json");
-  const geoResponse = await fetch(geoUrl, { cf: { cacheTtl: 3600, cacheEverything: true } });
-  if (!geoResponse.ok) throw new Error("Location search is temporarily unavailable.");
-  const geo = await geoResponse.json();
-  const place = geo.results?.[0];
-  if (!place) return null;
+async function getWeather({ city, latitude, longitude }) {
+  let place;
+  if (latitude !== null && longitude !== null) {
+    place = { name: "Your location", admin1: "", country: "", country_code: "", latitude, longitude };
+  } else {
+    const geoUrl = new URL("https://geocoding-api.open-meteo.com/v1/search");
+    geoUrl.searchParams.set("name", city);
+    geoUrl.searchParams.set("count", "1");
+    geoUrl.searchParams.set("language", "en");
+    geoUrl.searchParams.set("format", "json");
+    const geoResponse = await fetch(geoUrl, { cf: { cacheTtl: 3600, cacheEverything: true } });
+    if (!geoResponse.ok) throw new Error("Location search is temporarily unavailable.");
+    const geo = await geoResponse.json();
+    place = geo.results?.[0];
+    if (!place) return null;
+  }
 
   const forecastUrl = new URL("https://api.open-meteo.com/v1/forecast");
   forecastUrl.search = new URLSearchParams({
@@ -51,10 +56,7 @@ async function getWeather(city) {
       longitude: place.longitude,
       timezone: data.timezone
     },
-    current: {
-      ...data.current,
-      description: weatherCode(data.current.weather_code)
-    },
+    current: { ...data.current, description: weatherCode(data.current.weather_code) },
     hourly: data.hourly,
     daily: data.daily,
     units: { temperature: "°C", wind: "km/h", pressure: "hPa" },
@@ -69,15 +71,22 @@ export default {
     if (url.pathname === "/api/weather") {
       if (request.method !== "GET") return json({ error: "Method not allowed." }, 405, { allow: "GET" });
       const city = (url.searchParams.get("city") || "").trim();
-      if (!city || city.length > 80 || !/^[\p{L}\p{M}\d .,'-]+$/u.test(city)) {
-        return json({ error: "Enter a valid city name." }, 400);
-      }
+      const latRaw = url.searchParams.get("latitude");
+      const lonRaw = url.searchParams.get("longitude");
+      const hasCoordinates = latRaw !== null && lonRaw !== null;
+      const latitude = hasCoordinates ? Number(latRaw) : null;
+      const longitude = hasCoordinates ? Number(lonRaw) : null;
+      const validCity = city.length > 0 && city.length <= 80 && /^[\p{L}\p{M}\d .,'-]+$/u.test(city);
+      const validCoordinates = hasCoordinates && Number.isFinite(latitude) && Number.isFinite(longitude) && Math.abs(latitude) <= 90 && Math.abs(longitude) <= 180;
+      if (!validCity && !validCoordinates) return json({ error: "Enter a valid city name or location." }, 400);
+
       const cache = caches.default;
-      const cacheKey = new Request(new URL("/api/weather?city=" + encodeURIComponent(city.toLowerCase()), url.origin), request);
+      const key = validCoordinates ? `coords:${latitude.toFixed(2)},${longitude.toFixed(2)}` : `city:${city.toLowerCase()}`;
+      const cacheKey = new Request(new URL("/api/weather?key=" + encodeURIComponent(key), url.origin), request);
       const cached = await cache.match(cacheKey);
       if (cached) return new Response(cached.body, cached);
       try {
-        const result = await getWeather(city);
+        const result = await getWeather({ city, latitude: validCoordinates ? latitude : null, longitude: validCoordinates ? longitude : null });
         if (!result) return json({ error: "We couldn't find that city. Check the spelling and try again." }, 404);
         const response = json(result, 200, { "cache-control": "public, max-age=300, s-maxage=600" });
         await cache.put(cacheKey, response.clone());

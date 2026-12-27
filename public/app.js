@@ -18,21 +18,22 @@ const direction = (degrees) => ["N","NE","E","SE","S","SW","W","NW"][Math.round(
 const localDate = (value, options) => new Intl.DateTimeFormat(undefined, { timeZone: currentData.location.timezone, ...options }).format(new Date(value));
 function showError(message) { $("error").textContent = message; $("error").hidden = false; }
 function clearError() { $("error").hidden = true; }
-async function loadWeather(city) {
+async function requestWeather(params) {
   clearError(); searchButton.disabled = true; searchButton.innerHTML = "Loading <span>…</span>";
   try {
-    const response = await fetch("/api/weather?" + new URLSearchParams({city}), {headers:{"accept":"application/json"}});
+    const response = await fetch("/api/weather?" + new URLSearchParams(params), {headers:{"accept":"application/json"}});
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || "Couldn't load weather. Try again.");
-    currentData = data; input.value = city; render();
+    currentData = data; if (params.city) input.value = params.city; render();
   } catch (error) { showError(error.message || "Weather service is unavailable. Please try again."); }
   finally { searchButton.disabled = false; searchButton.innerHTML = 'Explore <span>↗</span>'; }
 }
+function loadWeather(city) { return requestWeather({city}); }
 function render() {
   const d = currentData, c = d.current, place = d.location;
   $("emptyState").hidden = true; $("weatherContent").hidden = false;
   $("placeName").textContent = place.name;
-  $("placeMeta").textContent = [place.admin1, place.country].filter(Boolean).join(", ");
+  $("placeMeta").textContent = [place.admin1, place.country].filter(Boolean).join(", ") || place.timezone;
   $("weatherSymbol").textContent = symbols(c.weather_code, c.is_day);
   $("temperature").innerHTML = temp(c.temperature_2m) + '<span>' + degree() + '</span>';
   $("condition").textContent = c.description;
@@ -61,15 +62,13 @@ $("locationButton").addEventListener("click",()=>{
   clearError();
   if(!navigator.geolocation){showError("Location access isn't supported by this browser.");return;}
   $("locationButton").disabled=true;$("locationButton").textContent="Locating…";
-  navigator.geolocation.getCurrentPosition(async pos=>{
-    try{
-      const u=new URL("https://geocoding-api.open-meteo.com/v1/reverse");
-      u.searchParams.set("latitude",pos.coords.latitude);u.searchParams.set("longitude",pos.coords.longitude);u.searchParams.set("language","en");u.searchParams.set("format","json");
-      const r=await fetch(u);const j=await r.json();const place=j.results?.[0];
-      if(!place)throw new Error("Couldn't determine your city. Search by name instead.");
-      await loadWeather(place.name);
-    }catch(err){showError(err.message);}
-    finally{$("locationButton").disabled=false;$("locationButton").innerHTML="<span>◎</span> Use my location";}
-  },err=>{showError(err.code===1?"Location permission was denied. You can search for a city instead.":"Couldn't access your location. Try searching for a city.");$("locationButton").disabled=false;$("locationButton").innerHTML="<span>◎</span> Use my location";},{timeout:10000,maximumAge:300000});
+  navigator.geolocation.getCurrentPosition(pos=>{
+    requestWeather({latitude:String(pos.coords.latitude),longitude:String(pos.coords.longitude)}).finally(()=>{
+      $("locationButton").disabled=false;$("locationButton").innerHTML="<span>◎</span> Use my location";
+    });
+  },err=>{
+    showError(err.code===1?"Location permission was denied. You can search for a city instead.":"Couldn't access your location. Try searching for a city.");
+    $("locationButton").disabled=false;$("locationButton").innerHTML="<span>◎</span> Use my location";
+  },{timeout:10000,maximumAge:300000});
 });
 document.querySelectorAll("[data-city]").forEach(button=>button.addEventListener("click",()=>loadWeather(button.dataset.city)));
